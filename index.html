@@ -284,6 +284,16 @@ button:active { transform: scale(0.97); }
 
 .detail-visual { height: 180px; border-radius: 16px; background: var(--surface-soft); display: flex; align-items: center; justify-content: center; overflow: hidden; }
 .detail-visual img { width: 100%; height: 100%; object-fit: cover; }
+.detail-visual.photo { width: 100%; max-width: 340px; margin: 0 auto; height: auto; aspect-ratio: 1 / 1; }
+.detail-visual.photo img { object-fit: contain; display: block; }
+
+.gallery-strip { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding: 2px 2px 4px; }
+.gallery-strip::-webkit-scrollbar { display: none; }
+.gallery-strip[hidden] { display: none; }
+.gallery-thumb { flex: 0 0 72px; width: 72px; height: 72px; padding: 0; border-radius: 12px; overflow: hidden; border: 2px solid var(--line); background: var(--surface-soft); scroll-snap-align: start; transition: border-color 0.15s ease; }
+.gallery-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.gallery-thumb.active { border-color: var(--women); }
+.gallery-thumb.active.kids { border-color: var(--kids); }
 
 .opt-group { display: flex; flex-direction: column; gap: 7px; }
 .opt-label { font-size: 12.5px; font-weight: 700; color: var(--muted); }
@@ -428,6 +438,7 @@ button:active { transform: scale(0.97); }
       </button>
     </div>
     <div class="detail-visual" id="detailVisual"></div>
+    <div class="gallery-strip" id="detailGallery" hidden aria-label="상품 사진"></div>
     <div>
       <div class="card-meta" id="detailCat"></div>
       <div style="font-size:20px;font-weight:800;margin-top:4px;" id="detailPrice"></div>
@@ -503,6 +514,7 @@ const LINES = [
 
 const CATS = [
   { id: "all", label: "전체" },
+  { id: "hanbok", label: "한복" },
   { id: "outer", label: "아우터" },
   { id: "top", label: "니트·상의" },
   { id: "bottom", label: "팬츠·원피스" },
@@ -511,6 +523,15 @@ const CATS = [
 
 // img에 실제 상품 사진 경로(예: "images/w1.jpg")를 넣으면 이모지 대신 사진이 표시됩니다.
 const PRODUCTS = [
+  {
+    id: "k6", line: "kids", lineLabel: "아동", brand: "어썸베베", cat: "hanbok", catLabel: "한복",
+    title: "선비당의 남아한복", price: 64000, origPrice: null, match: false,
+    img: "images/awesome-hanbok-1.jpg",
+    gallery: ["images/awesome-hanbok-1.jpg", "images/awesome-hanbok-2.jpg", "images/awesome-hanbok-3.jpg", "images/awesome-hanbok-4.jpg", "images/awesome-hanbok-5.jpg", "images/awesome-hanbok-6.jpg", "images/awesome-hanbok-7.jpg"],
+    icon: "👘", colors: ["네이비"], sizes: ["XS", "S", "M", "L", "XL"],
+    guide: "아동 한복 사이즈 · XS / S / M / L / XL (브랜드 기준 정사이즈 추천 · 상세 실측은 카톡 CS로 문의 주세요)",
+    desc: "어썸베베의 단정한 선비당의 남아한복입니다. 네이비 당의와 아이보리 배색·노리개 디테일이 돋보여 명절·돌·촬영룩으로 잘 어울려요."
+  },
   {
     id: "w1", line: "women", lineLabel: "여성", cat: "outer", catLabel: "아우터",
     title: "테일러드 싱글 블레이저", price: 89000, origPrice: 109000, match: false,
@@ -584,9 +605,10 @@ const PRODUCTS = [
 ];
 
 let activeLine = "all", activeCat = "all", searchQuery = "", sortBy = "featured";
-let detailProduct = null, detailColor = "", detailSize = "", detailQty = 1, toastTimer = null;
+let detailProduct = null, detailColor = "", detailSize = "", detailQty = 1, detailGalleryIndex = 0, toastTimer = null;
 
 const won = (n) => n.toLocaleString("ko-KR") + "원";
+const shopLabel = (p) => p.brand || p.lineLabel;
 const getCartItem = (id) => { try { const r = localStorage.getItem("onit_c_" + id); return r ? JSON.parse(r) : null; } catch { return null; } };
 const setCartItem = (id, o) => { if (!o || o.qty <= 0) localStorage.removeItem("onit_c_" + id); else localStorage.setItem("onit_c_" + id, JSON.stringify(o)); };
 const isWished = (id) => localStorage.getItem("onit_w_" + id) === "1";
@@ -683,7 +705,7 @@ function filteredProducts() {
     if (activeCat !== "all" && p.cat !== activeCat) return false;
     if (searchQuery) {
       const q = searchQuery.toLowerCase();
-      return p.title.toLowerCase().includes(q) || p.catLabel.toLowerCase().includes(q) || p.lineLabel.toLowerCase().includes(q);
+      return p.title.toLowerCase().includes(q) || p.catLabel.toLowerCase().includes(q) || p.lineLabel.toLowerCase().includes(q) || (p.brand || "").toLowerCase().includes(q);
     }
     return true;
   });
@@ -719,7 +741,7 @@ function renderProducts() {
         ${mediaHtml(p)}
       </div>
       <div class="card-body">
-        <div class="card-meta">${p.catLabel} · ${p.colors.length}컬러</div>
+        <div class="card-meta">${p.brand ? p.brand + " · " : ""}${p.catLabel} · ${p.colors.length}컬러</div>
         <div class="card-title">${p.title}</div>
         <div class="size-hint">${p.sizes[0]}~${p.sizes[p.sizes.length - 1]}</div>
         <div class="price-row"><span class="price">${won(p.price)}</span>${p.origPrice ? `<span class="price-orig">${won(p.origPrice)}</span>` : ""}</div>
@@ -734,15 +756,43 @@ function renderProducts() {
   }
 }
 
+function renderDetailVisual(p) {
+  const visual = document.getElementById("detailVisual");
+  const strip = document.getElementById("detailGallery");
+  const gallery = (Array.isArray(p.gallery) && p.gallery.length) ? p.gallery : (p.img ? [p.img] : []);
+  if (gallery.length === 0) {
+    visual.className = "detail-visual";
+    visual.innerHTML = mediaHtml(p);
+    strip.innerHTML = ""; strip.hidden = true;
+    return;
+  }
+  if (detailGalleryIndex >= gallery.length) detailGalleryIndex = 0;
+  visual.className = "detail-visual photo";
+  visual.innerHTML = `<img src="${gallery[detailGalleryIndex]}" alt="${p.title}">`;
+  if (gallery.length < 2) { strip.innerHTML = ""; strip.hidden = true; return; }
+  strip.hidden = false;
+  strip.innerHTML = "";
+  gallery.forEach((src, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "gallery-thumb" + (i === detailGalleryIndex ? " active " + p.line : "");
+    b.setAttribute("aria-label", `${p.title} 사진 ${i + 1}`);
+    b.innerHTML = `<img src="${src}" alt="">`;
+    b.onclick = () => { detailGalleryIndex = i; renderDetailVisual(p); };
+    strip.appendChild(b);
+  });
+}
+
 function openDetail(p) {
   detailProduct = p;
   const ex = getCartItem(p.id);
   detailColor = ex ? ex.color : p.colors[0];
   detailSize = ex ? ex.size : p.sizes[0];
   detailQty = 1;
+  detailGalleryIndex = 0;
   document.getElementById("detailTitle").textContent = p.title;
-  document.getElementById("detailVisual").innerHTML = mediaHtml(p);
-  document.getElementById("detailCat").textContent = `${p.lineLabel} · ${p.catLabel}`;
+  renderDetailVisual(p);
+  document.getElementById("detailCat").textContent = `${p.brand ? p.brand + " · " : ""}${p.lineLabel} · ${p.catLabel}`;
   document.getElementById("detailPrice").textContent = won(p.price);
   document.getElementById("detailDesc").textContent = p.desc;
   document.getElementById("sizeGuide").textContent = p.guide;
@@ -802,7 +852,7 @@ function renderCart() {
     row.innerHTML = `
       <div class="cart-thumb">${c.product.img ? `<img src="${c.product.img}" alt="">` : (c.product.icon || "🛍️")}</div>
       <div class="cart-meta">
-        <div class="cart-name">[${c.product.lineLabel}] ${c.product.title}</div>
+        <div class="cart-name">[${shopLabel(c.product)}] ${c.product.title}</div>
         <div class="cart-opt">${c.color} · ${c.size} · ${won(c.product.price)}</div>
       </div>
       <div class="qty-box">
@@ -820,7 +870,7 @@ function renderCart() {
   }
 
   document.getElementById("cartOrderCs").onclick = () => {
-    const lines = items.map(c => `- [${c.product.lineLabel}] ${c.product.title} / ${c.color} / ${c.size} / ${c.qty}개 / ${won(c.product.price * c.qty)}`);
+    const lines = items.map(c => `- [${shopLabel(c.product)}] ${c.product.title} / ${c.color} / ${c.size} / ${c.qty}개 / ${won(c.product.price * c.qty)}`);
     const txt = `[온잇 주문/문의]\n${lines.join("\n")}\n합계: ${won(sub + ship)} (배송비 ${ship === 0 ? "무료" : won(ship)})\n\n배송지·결제 안내는 카톡으로 받을게요!`;
     copyAndOpenKakao(txt, "주문 목록 복사 완료! 카톡 CS에 붙여 넣어 주세요");
   };
@@ -834,7 +884,7 @@ function renderWish() {
   const listEl = document.getElementById("wishList");
   for (const p of list) {
     const row = document.createElement("div"); row.className = "cart-item";
-    row.innerHTML = `<div class="cart-thumb">${p.img ? `<img src="${p.img}" alt="">` : (p.icon || "🛍️")}</div><div class="cart-meta"><div class="cart-name">[${p.lineLabel}] ${p.title}</div><div class="cart-opt">${won(p.price)}</div></div><button class="opt-btn" style="min-height:36px;">옵션</button>`;
+    row.innerHTML = `<div class="cart-thumb">${p.img ? `<img src="${p.img}" alt="">` : (p.icon || "🛍️")}</div><div class="cart-meta"><div class="cart-name">[${shopLabel(p)}] ${p.title}</div><div class="cart-opt">${won(p.price)}</div></div><button class="opt-btn" style="min-height:36px;">옵션</button>`;
     row.querySelector(".opt-btn").onclick = () => { closeModal("wishModal"); openDetail(p); };
     listEl.appendChild(row);
   }
@@ -859,14 +909,14 @@ document.getElementById("detailMinus").onclick = () => { detailQty = Math.max(1,
 document.getElementById("detailPlus").onclick = () => { detailQty += 1; document.getElementById("detailQty").textContent = detailQty; };
 document.getElementById("detailCsBtn").onclick = () => {
   if (!detailProduct) return;
-  const txt = `[온잇 상품 문의]\n상품: [${detailProduct.lineLabel}] ${detailProduct.title} (${won(detailProduct.price)})\n옵션: ${detailColor} / ${detailSize} / ${detailQty}개`;
+  const txt = `[온잇 상품 문의]\n상품: [${shopLabel(detailProduct)}] ${detailProduct.title} (${won(detailProduct.price)})\n옵션: ${detailColor} / ${detailSize} / ${detailQty}개`;
   copyAndOpenKakao(txt, "상품 정보 복사 완료! 카톡 CS에 붙여 넣어 주세요");
 };
 document.getElementById("detailAddBtn").onclick = () => {
   if (!detailProduct) return;
   const cur = getCartItem(detailProduct.id) || { qty: 0, color: detailColor, size: detailSize };
   setCartItem(detailProduct.id, { qty: cur.qty + detailQty, color: detailColor, size: detailSize });
-  closeModal("detailModal"); showToast(`[${detailProduct.lineLabel}] ${detailColor}·${detailSize} 담았어요`);
+  closeModal("detailModal"); showToast(`[${shopLabel(detailProduct)}] ${detailColor}·${detailSize} 담았어요`);
   renderProducts(); updateBadges();
 };
 ["detailModal", "cartModal", "wishModal"].forEach(id => {
