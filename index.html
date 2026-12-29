@@ -51,6 +51,7 @@
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
 
 html, body {
   margin: 0; padding: 0;
@@ -298,6 +299,7 @@ button:active { transform: scale(0.97); }
   border-radius: 22px 22px 0 0;
   padding: 16px 18px calc(22px + env(safe-area-inset-bottom));
   display: flex; flex-direction: column; gap: 13px; overflow-y: auto;
+  -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
   transform: translateY(24px); transition: transform 0.22s ease;
 }
 .backdrop.open .sheet { transform: translateY(0); }
@@ -316,6 +318,13 @@ button:active { transform: scale(0.97); }
 .gallery-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .gallery-thumb.active { border-color: var(--women); }
 .gallery-thumb.active.kids { border-color: var(--kids); }
+
+.detail-feed-head {
+  margin: 4px 0 0; padding-top: 14px; border-top: 1.5px solid var(--line);
+  font-size: 14px; font-weight: 800; color: var(--ink); letter-spacing: -0.01em; flex-shrink: 0;
+}
+.detail-feed { display: flex; flex-direction: column; gap: 10px; flex-shrink: 0; }
+.detail-feed img { width: 100%; height: auto; display: block; border-radius: 14px; flex-shrink: 0; background: var(--surface-soft); }
 
 .opt-group { display: flex; flex-direction: column; gap: 7px; }
 .opt-label { font-size: 13px; font-weight: 700; color: var(--muted); }
@@ -375,6 +384,64 @@ button:active { transform: scale(0.97); }
   font-size: 13px; font-weight: 700; opacity: 0; pointer-events: none; transition: all 0.2s ease; white-space: nowrap;
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* Kids brand directory */
+.kids-head { padding: 14px 16px 0; display: flex; flex-direction: column; align-items: flex-start; gap: 9px; }
+.kids-back-btn {
+  min-height: 36px; padding: 0 14px 0 10px; border-radius: 999px;
+  background: var(--surface); border: 1.5px solid var(--line-strong); color: var(--ink);
+  font-size: 13px; font-weight: 800; display: inline-flex; align-items: center; gap: 3px;
+  box-shadow: 0 2px 8px rgba(31, 26, 23, 0.06);
+}
+.kids-back-btn .chev { font-size: 19px; line-height: 1; font-weight: 800; color: var(--kids); margin-top: -2px; }
+.kids-head-row { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.kids-head-row h2 { margin: 0; font-family: "Hahmlet", Georgia, serif; font-size: 22px; font-weight: 800; color: var(--ink); letter-spacing: -0.01em; line-height: 1.25; }
+.kids-head-count { font-size: 14px; font-weight: 700; color: var(--muted); }
+
+.brand-section { padding: 0 16px; display: flex; flex-direction: column; gap: 14px; }
+.brand-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (min-width: 680px) { .brand-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } }
+@media (min-width: 920px) { .brand-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+.brand-card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  overflow: hidden; display: flex; flex-direction: column; min-width: 0; cursor: pointer;
+  box-shadow: 0 2px 10px rgba(31, 26, 23, 0.05); transition: border-color 0.15s ease, transform 0.12s ease;
+}
+.brand-card:hover { border-color: var(--line-strong); }
+.brand-card:active { transform: scale(0.98); }
+.brand-card:focus-visible { outline: 2.5px solid var(--kids); outline-offset: 2px; }
+.brand-cover { position: relative; aspect-ratio: 1 / 1; background: var(--surface-soft); overflow: hidden; }
+.brand-cover.single img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.brand-collage { display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); gap: 2px; background: var(--surface); }
+.brand-collage.two { grid-template-rows: 1fr; }
+.brand-collage img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.brand-mosaic { display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); gap: 2px; background: var(--line); }
+.brand-tile { display: flex; align-items: center; justify-content: center; font-size: 32px; line-height: 1; }
+.brand-tile.tone-0 { background: color-mix(in srgb, var(--kids) 18%, var(--surface-soft)); }
+.brand-tile.tone-1 { background: color-mix(in srgb, var(--sale) 14%, var(--surface-soft)); }
+.brand-tile.tone-2 { background: color-mix(in srgb, var(--kids) 9%, var(--surface-soft)); }
+.brand-tile.tone-3 { background: color-mix(in srgb, var(--women) 13%, var(--surface-soft)); }
+.brand-body { padding: 11px 12px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.brand-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.brand-name { margin: 0; font-family: "Hahmlet", Georgia, serif; font-size: 18px; font-weight: 800; color: var(--ink); letter-spacing: -0.01em; line-height: 1.3; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brand-count { flex-shrink: 0; padding: 3px 8px; border-radius: 999px; background: var(--kids); color: var(--kids-ink); font-size: 11.5px; font-weight: 800; line-height: 1.3; white-space: nowrap; }
+.brand-cats { font-size: 12.5px; font-weight: 700; color: var(--muted); line-height: 1.45; }
+.brand-cue {
+  margin-top: auto; min-height: 38px; border-radius: 10px;
+  background: var(--surface-soft); border: 1px solid var(--line); color: var(--kids);
+  font-size: 13.5px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 3px;
+}
+.brand-cue .chev { font-size: 17px; line-height: 1; font-weight: 800; margin-top: -2px; }
+
+.brand-all-btn {
+  width: 100%; min-height: 50px; padding: 0 16px; border-radius: 14px;
+  background: var(--surface); border: 1.5px solid var(--line-strong); color: var(--ink);
+  font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 6px;
+  box-shadow: 0 2px 8px rgba(31, 26, 23, 0.05);
+}
+.brand-all-btn .brand-all-count { color: var(--muted); font-weight: 700; font-size: 13px; }
+.brand-all-btn .brand-all-arrow { color: var(--kids); font-size: 19px; line-height: 1; font-weight: 800; margin-top: -2px; }
 </style>
 </head>
 <body>
@@ -430,12 +497,27 @@ button:active { transform: scale(0.97); }
     <div class="cats" id="catRow"></div>
   </section>
 
-  <div class="section-head">
+  <div class="kids-head" id="kidsHead" hidden>
+    <button class="kids-back-btn" id="kidsBack" type="button"><span class="chev" aria-hidden="true">‹</span> 아동 브랜드</button>
+    <div class="kids-head-row">
+      <h2 id="kidsHeadTitle">어썸베베</h2>
+      <span class="kids-head-count" id="kidsHeadCount">· 1개</span>
+    </div>
+  </div>
+
+  <div class="section-head" id="sectionHead">
     <h2 id="sectionTitle">전체 상품</h2>
     <span class="count-label" id="countLabel">0개</span>
   </div>
 
   <main class="grid" id="productGrid"></main>
+
+  <section class="brand-section" id="brandSection" hidden aria-label="아동 브랜드 목록">
+    <div class="brand-grid" id="brandGrid"></div>
+    <button class="brand-all-btn" id="brandAllBtn" type="button">
+      <span>전체 아동 상품 보기</span><span class="brand-all-count" id="brandAllCount">6개</span><span class="brand-all-arrow" aria-hidden="true">›</span>
+    </button>
+  </section>
 
   <section class="footer-cs">
     <p>사이즈·재고·배송·결제 문의는 <strong>카카오톡 CS</strong>로 편하게 남겨 주세요.<br>🔒 고객 성함·연락처·주소는 사이트에 저장하지 않고 카톡에서만 안전하게 안내해요.</p>
@@ -489,6 +571,8 @@ button:active { transform: scale(0.97); }
       <button class="kakao-btn" id="detailCsBtn" type="button">💬 카톡 문의</button>
       <button class="primary-btn" id="detailAddBtn">장바구니 담기</button>
     </div>
+    <div class="detail-feed-head" id="detailFeedHead" hidden></div>
+    <div class="detail-feed" id="detailFeed" hidden></div>
   </div>
 </div>
 
@@ -584,28 +668,28 @@ const PRODUCTS = [
     desc: "어디에나 편하게 매치되는 깔끔한 일자 핏 데님입니다."
   },
   {
-    id: "k1", line: "kids", lineLabel: "아동", cat: "outer", catLabel: "아우터",
+    id: "k1", line: "kids", lineLabel: "아동", brand: "온잇 키즈", cat: "outer", catLabel: "아우터",
     title: "키즈 워싱 데님 자켓", price: 46000, origPrice: 54000, match: true,
     img: "", icon: "🧥", colors: ["중청", "연청"], sizes: ["90", "100", "110", "120", "130"],
     guide: "아동 사이즈 · 90(2~3세) / 100(3~4세) / 110(4~5세) / 120(6~7세) / 130(7~8세)",
     desc: "스판이 살짝 들어가 아이가 혼자 입고 벗기 편한 부드러운 데님 자켓입니다."
   },
   {
-    id: "k2", line: "kids", lineLabel: "아동", cat: "top", catLabel: "니트·상의",
+    id: "k2", line: "kids", lineLabel: "아동", brand: "온잇 키즈", cat: "top", catLabel: "니트·상의",
     title: "키즈 마린 스트라이프 티셔츠", price: 22000, origPrice: null, match: true,
     img: "", icon: "👕", colors: ["네이비", "세이지"], sizes: ["90", "100", "110", "120", "130"],
     guide: "아동 사이즈 · 정사이즈 추천, 탄탄한 넥라인으로 세탁 후에도 변형 적음",
     desc: "면 100% 부드러운 원단으로 등원룩과 나들이룩 모두 활용도 높아요."
   },
   {
-    id: "k3", line: "kids", lineLabel: "아동", cat: "acc", catLabel: "잡화",
+    id: "k3", line: "kids", lineLabel: "아동", brand: "온잇 키즈", cat: "acc", catLabel: "잡화",
     title: "키즈 데일리 볼캡", price: 18000, origPrice: null, match: false,
     img: "", icon: "🧢", colors: ["베이지", "네이비"], sizes: ["S(2~4세)", "M(5~8세)"],
     guide: "뒤 스트랩으로 머리둘레 조절 가능",
     desc: "가벼운 워싱 코튼이라 햇볕 강한 날에도 답답함 없이 쓰기 좋아요."
   },
   {
-    id: "k4", line: "kids", lineLabel: "아동", cat: "acc", catLabel: "잡화",
+    id: "k4", line: "kids", lineLabel: "아동", brand: "온잇 키즈", cat: "acc", catLabel: "잡화",
     title: "키즈 코튼 리브 양말 3족", price: 14000, origPrice: null, match: false,
     img: "", icon: "🧦", colors: ["아이보리 믹스", "파스텔 믹스"], sizes: ["13~15cm", "16~18cm", "19~21cm"],
     guide: "발바닥 미끄럼 방지 논슬립 처리(13~15cm)",
@@ -619,7 +703,7 @@ const PRODUCTS = [
     desc: "포근하게 감기는 데일리 머플러로 겨울 선물용으로도 인기가 많아요."
   },
   {
-    id: "k5", line: "kids", lineLabel: "아동", cat: "acc", catLabel: "잡화",
+    id: "k5", line: "kids", lineLabel: "아동", brand: "온잇 키즈", cat: "acc", catLabel: "잡화",
     title: "키즈 소프트 니트 장갑", price: 15000, origPrice: null, match: false,
     img: "", icon: "🧤", colors: ["크림", "세이지"], sizes: ["XS(2~4세)", "S(5~8세)"],
     guide: "손목 시보리가 길어 찬바람을 잘 막아 줘요",
@@ -628,6 +712,7 @@ const PRODUCTS = [
 ];
 
 let activeLine = "all", activeCat = "all", searchQuery = "", sortBy = "featured";
+let kidsView = "brands", kidsBrand = null; // kids tab: "brands" (directory) | "brand" | "all"
 let detailProduct = null, detailColor = "", detailSize = "", detailQty = 1, detailGalleryIndex = 0, toastTimer = null;
 
 const won = (n) => n.toLocaleString("ko-KR") + "원";
@@ -702,16 +787,29 @@ function renderLines() {
     b.dataset.line = l.id; b.textContent = l.label;
     b.onclick = () => {
       activeLine = l.id;
+      kidsView = "brands"; kidsBrand = null;
+      if (l.id === "kids") { activeCat = "all"; searchQuery = ""; document.getElementById("searchInput").value = ""; }
       document.getElementById("sectionTitle").textContent = l.id === "all" ? "전체 상품" : l.label;
-      updateHero(); renderLines(); renderProducts();
+      updateHero(); renderLines(); renderCats(); renderProducts();
     };
     nav.appendChild(b);
   }
 }
 
+function scopeCats() {
+  if (activeLine !== "kids") return CATS;
+  const scope = (kidsView === "brand" && kidsBrand)
+    ? PRODUCTS.filter(p => p.line === "kids" && p.brand === kidsBrand)
+    : PRODUCTS.filter(p => p.line === "kids");
+  const have = new Set(scope.map(p => p.cat));
+  return CATS.filter(c => c.id === "all" || have.has(c.id));
+}
+
 function renderCats() {
   const row = document.getElementById("catRow"); row.innerHTML = "";
-  for (const c of CATS) {
+  const cats = scopeCats();
+  if (activeCat !== "all" && !cats.some(c => c.id === activeCat)) activeCat = "all";
+  for (const c of cats) {
     const b = document.createElement("button");
     b.className = "cat-btn" + (activeCat === c.id ? " active" : "");
     b.textContent = c.label;
@@ -720,10 +818,46 @@ function renderCats() {
   }
 }
 
+// Kids brands grouped dynamically from PRODUCTS (first-appearance order: 어썸베베 → 온잇 키즈)
+function kidsBrands() {
+  const map = new Map();
+  for (const p of PRODUCTS) {
+    if (p.line !== "kids") continue;
+    const name = p.brand || "온잇 키즈";
+    if (!map.has(name)) map.set(name, { name, products: [] });
+    map.get(name).products.push(p);
+  }
+  return [...map.values()];
+}
+
+function kidsLayout() {
+  if (activeLine !== "kids") return "normal";
+  if (kidsView === "brand" && kidsBrand && kidsBrands().some(b => b.name === kidsBrand)) return "brand";
+  if (kidsView === "all") return "all";
+  return searchQuery ? "search" : "directory";
+}
+
+function openKidsBrand(name) {
+  kidsView = "brand"; kidsBrand = name; activeCat = "all"; searchQuery = "";
+  document.getElementById("searchInput").value = "";
+  renderCats(); renderProducts();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function backToKidsBrands() {
+  kidsView = "brands"; kidsBrand = null; activeCat = "all"; searchQuery = "";
+  document.getElementById("searchInput").value = "";
+  renderCats(); renderProducts();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
 function filteredProducts() {
   let list = PRODUCTS.filter(p => {
     if (activeLine === "women" && p.line !== "women") return false;
-    if (activeLine === "kids" && p.line !== "kids") return false;
+    if (activeLine === "kids") {
+      if (p.line !== "kids") return false;
+      if (kidsView === "brand" && kidsBrand && p.brand !== kidsBrand) return false;
+    }
     if (activeLine === "match" && !p.match) return false;
     if (activeCat !== "all" && p.cat !== activeCat) return false;
     if (searchQuery) {
@@ -737,15 +871,99 @@ function filteredProducts() {
   return list;
 }
 
+function renderBrands() {
+  const wrap = document.getElementById("brandGrid");
+  const brands = kidsBrands();
+  wrap.innerHTML = "";
+  for (const b of brands) {
+    const cats = [...new Set(b.products.map(p => p.catLabel))];
+    const photos = [...new Set(b.products.map(p => p.img).filter(Boolean))];
+    let cover;
+    if (photos.length >= 2) {
+      const show = photos.slice(0, 4);
+      cover = `<div class="brand-cover brand-collage${show.length === 2 ? " two" : ""}">${show.map(src => `<img src="${src}" alt="">`).join("")}</div>`;
+    } else if (photos.length === 1) {
+      cover = `<div class="brand-cover single"><img src="${photos[0]}" alt="${b.name} 대표 사진"></div>`;
+    } else {
+      const tiles = b.products.slice(0, 4);
+      cover = `<div class="brand-cover brand-mosaic">${tiles.map((p, i) => `<div class="brand-tile tone-${i % 4}" aria-hidden="true">${p.icon || "🛍️"}</div>`).join("")}</div>`;
+    }
+    const card = document.createElement("article");
+    card.className = "brand-card";
+    card.setAttribute("role", "button");
+    card.setAttribute("tabindex", "0");
+    card.setAttribute("aria-label", `${b.name} 아동 ${b.products.length}개 상품 구경하기`);
+    card.innerHTML = `
+      ${cover}
+      <div class="brand-body">
+        <div class="brand-top">
+          <h3 class="brand-name">${b.name}</h3>
+          <span class="brand-count">${b.products.length}개</span>
+        </div>
+        <div class="brand-cats">${cats.join(" · ")}</div>
+        <div class="brand-cue">구경하기 <span class="chev" aria-hidden="true">›</span></div>
+      </div>
+    `;
+    card.onclick = () => openKidsBrand(b.name);
+    card.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openKidsBrand(b.name); } };
+    wrap.appendChild(card);
+  }
+  document.getElementById("brandAllCount").textContent = `${brands.reduce((s, b) => s + b.products.length, 0)}개`;
+  document.getElementById("sectionTitle").textContent = "아동 브랜드";
+  document.getElementById("countLabel").textContent = `브랜드 ${brands.length}곳 · 상품 ${brands.reduce((s, b) => s + b.products.length, 0)}개`;
+}
+
 function mediaHtml(p) {
   if (p.img) return `<img src="${p.img}" alt="${p.title}">`;
   return `<div class="placeholder-art ${p.line}">${p.icon || "🛍️"}<span>${p.lineLabel}</span></div>`;
 }
 
 function renderProducts() {
+  const layout = kidsLayout();
   const grid = document.getElementById("productGrid");
+  const brandSection = document.getElementById("brandSection");
+  const kidsHead = document.getElementById("kidsHead");
+  const sectionHead = document.getElementById("sectionHead");
+  const catRow = document.getElementById("catRow");
+  const sortSel = document.getElementById("sortSelect");
+  const searchInput = document.getElementById("searchInput");
+
+  if (layout === "directory") {
+    sectionHead.hidden = false;
+    kidsHead.hidden = true;
+    grid.hidden = true; grid.innerHTML = "";
+    brandSection.hidden = false;
+    catRow.hidden = true;
+    sortSel.hidden = true;
+    searchInput.placeholder = "브랜드·상품 검색 (예: 어썸베베, 한복)";
+    renderBrands();
+    return;
+  }
+
+  brandSection.hidden = true;
+  catRow.hidden = false;
+  sortSel.hidden = false;
+  grid.hidden = false;
+  if (layout === "normal") {
+    kidsHead.hidden = true;
+    sectionHead.hidden = false;
+    searchInput.placeholder = "예: 자켓, 니트, 원피스, 키즈";
+  } else {
+    kidsHead.hidden = false;
+    sectionHead.hidden = true;
+    searchInput.placeholder = "예: 한복, 자켓, 키즈";
+  }
+
   const list = filteredProducts();
   document.getElementById("countLabel").textContent = list.length + "개";
+  if (layout !== "normal") {
+    let headTitle;
+    if (layout === "brand") headTitle = kidsBrand;
+    else if (layout === "all") headTitle = searchQuery ? `‘${searchQuery}’ 검색 결과` : "아동 전체";
+    else headTitle = `‘${searchQuery}’ 검색 결과`;
+    document.getElementById("kidsHeadTitle").textContent = headTitle;
+    document.getElementById("kidsHeadCount").textContent = `· ${list.length}개`;
+  }
   grid.innerHTML = "";
   if (list.length === 0) {
     grid.innerHTML = '<div class="empty" style="grid-column:1/-1;">조건에 맞는 상품이 없어요.</div>';
@@ -807,6 +1025,19 @@ function renderDetailVisual(p) {
   });
 }
 
+function renderDetailFeed(p) {
+  const head = document.getElementById("detailFeedHead");
+  const feed = document.getElementById("detailFeed");
+  const gallery = (Array.isArray(p.gallery) && p.gallery.length) ? p.gallery : (p.img ? [p.img] : []);
+  if (gallery.length === 0) {
+    head.hidden = true; feed.hidden = true; head.textContent = ""; feed.innerHTML = "";
+    return;
+  }
+  head.hidden = false; feed.hidden = false;
+  head.textContent = `상세 사진 (${gallery.length}장)`;
+  feed.innerHTML = gallery.map((src, i) => `<img src="${src}" alt="${p.title} 상세 사진 ${i + 1}">`).join("");
+}
+
 function openDetail(p) {
   detailProduct = p;
   const ex = getCartItem(p.id);
@@ -816,6 +1047,8 @@ function openDetail(p) {
   detailGalleryIndex = 0;
   document.getElementById("detailTitle").textContent = p.title;
   renderDetailVisual(p);
+  renderDetailFeed(p);
+  document.querySelector("#detailModal .sheet").scrollTop = 0;
   document.getElementById("detailCat").textContent = `${p.brand ? p.brand + " · " : ""}${p.lineLabel} · ${p.catLabel} · ${p.colors.length}컬러`;
   document.getElementById("detailPrice").textContent = won(p.price);
   document.getElementById("detailDesc").textContent = p.desc;
@@ -917,11 +1150,23 @@ function renderWish() {
 document.getElementById("topCsLink").href = STORE_CONFIG.kakaoCsUrl;
 document.getElementById("heroCsLink").href = STORE_CONFIG.kakaoCsUrl;
 document.getElementById("footerCsLink").href = STORE_CONFIG.kakaoCsUrl;
-document.getElementById("searchInput").oninput = (e) => { searchQuery = e.target.value.trim(); renderProducts(); };
+document.getElementById("searchInput").oninput = (e) => {
+  searchQuery = e.target.value.trim();
+  if (activeLine === "kids" && !searchQuery && kidsView === "brands") activeCat = "all";
+  renderCats(); renderProducts();
+};
 document.getElementById("sortSelect").onchange = (e) => { sortBy = e.target.value; renderProducts(); };
+document.getElementById("kidsBack").onclick = backToKidsBrands;
+document.getElementById("brandAllBtn").onclick = () => {
+  kidsView = "all"; kidsBrand = null; activeCat = "all"; searchQuery = "";
+  document.getElementById("searchInput").value = "";
+  renderCats(); renderProducts();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+};
 document.getElementById("jumpMatch").onclick = () => {
-  activeLine = "match"; document.getElementById("sectionTitle").textContent = "맘&키즈 커플룩";
-  updateHero(); renderLines(); renderProducts(); document.getElementById("sectionTitle").scrollIntoView({ behavior: "smooth" });
+  activeLine = "match"; kidsView = "brands"; kidsBrand = null;
+  document.getElementById("sectionTitle").textContent = "맘&키즈 커플룩";
+  updateHero(); renderLines(); renderCats(); renderProducts(); document.getElementById("sectionTitle").scrollIntoView({ behavior: "smooth" });
 };
 document.getElementById("openCart").onclick = () => { renderCart(); document.getElementById("cartModal").classList.add("open"); };
 document.getElementById("barOpenCart").onclick = () => { renderCart(); document.getElementById("cartModal").classList.add("open"); };
