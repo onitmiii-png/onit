@@ -430,12 +430,12 @@ button:active { transform: scale(0.97); }
 
 /* ── Kids brand directory ──────────────────────────── */
 .brand-section { padding: 0 12px; display: flex; flex-direction: column; gap: 12px; }
-.brand-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-@media (min-width: 680px) { .brand-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } }
+.brand-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 8px; }
+@media (min-width: 680px) { .brand-grid { gap: 16px; } }
 @media (min-width: 920px) { .brand-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
 .brand-card {
-  background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
   overflow: hidden; display: flex; flex-direction: column; min-width: 0; cursor: pointer;
   transition: border-color 0.15s ease, transform 0.12s ease;
 }
@@ -448,22 +448,38 @@ button:active { transform: scale(0.97); }
 .brand-collage.two { grid-template-rows: 1fr; }
 .brand-collage img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .brand-mosaic { display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); gap: 2px; background: var(--line); }
-.brand-tile { display: flex; align-items: center; justify-content: center; font-size: 32px; line-height: 1; }
+.brand-tile { display: flex; align-items: center; justify-content: center; font-size: 22px; line-height: 1; }
 .brand-tile.tone-0 { background: color-mix(in srgb, var(--kids) 18%, var(--surface-soft)); }
 .brand-tile.tone-1 { background: color-mix(in srgb, var(--sale) 14%, var(--surface-soft)); }
 .brand-tile.tone-2 { background: color-mix(in srgb, var(--kids) 9%, var(--surface-soft)); }
 .brand-tile.tone-3 { background: color-mix(in srgb, var(--women) 13%, var(--surface-soft)); }
-.brand-body { padding: 11px 12px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
-.brand-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-.brand-name { margin: 0; font-family: "Hahmlet", Georgia, serif; font-size: 18px; font-weight: 800; color: var(--ink); letter-spacing: -0.01em; line-height: 1.3; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.brand-count { flex-shrink: 0; padding: 3px 8px; border-radius: 999px; background: var(--kids); color: var(--kids-ink); font-size: 11.5px; font-weight: 800; line-height: 1.3; white-space: nowrap; }
-.brand-cats { font-size: 12.5px; font-weight: 600; color: var(--muted); line-height: 1.45; }
-.brand-cue {
-  margin-top: auto; min-height: 38px; border-radius: 10px;
-  background: var(--surface-soft); border: 1px solid var(--line); color: var(--kids);
-  font-size: 13.5px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 3px;
+.brand-body { padding: 8px 8px 9px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.brand-top { display: flex; align-items: center; justify-content: space-between; gap: 3px; }
+.brand-name { margin: 0; font-family: "Hahmlet", Georgia, serif; font-size: 12px; font-weight: 800; color: var(--ink); letter-spacing: -0.01em; line-height: 1.25; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brand-count { flex-shrink: 0; padding: 2px 5px; border-radius: 999px; background: var(--kids); color: var(--kids-ink); font-size: 9.5px; font-weight: 800; line-height: 1.3; white-space: nowrap; }
+.brand-cats {
+  font-size: 10px; font-weight: 600; color: var(--muted); line-height: 1.4; word-break: keep-all;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
-.brand-cue .chev { font-size: 17px; line-height: 1; font-weight: 800; margin-top: -2px; }
+.brand-cue {
+  margin-top: auto; min-height: 28px; border-radius: 8px;
+  background: var(--surface-soft); border: 1px solid var(--line); color: var(--kids);
+  font-size: 10.5px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 2px;
+}
+.brand-cue .chev { font-size: 13px; line-height: 1; font-weight: 800; margin-top: -1px; }
+
+/* Restore roomier brand card proportions on tablet/desktop */
+@media (min-width: 680px) {
+  .brand-card { border-radius: 14px; }
+  .brand-tile { font-size: 32px; }
+  .brand-body { padding: 11px 12px 12px; gap: 6px; }
+  .brand-top { gap: 6px; }
+  .brand-name { font-size: 18px; line-height: 1.3; }
+  .brand-count { padding: 3px 8px; font-size: 11.5px; }
+  .brand-cats { font-size: 12.5px; line-height: 1.45; }
+  .brand-cue { min-height: 38px; border-radius: 10px; font-size: 13.5px; gap: 3px; }
+  .brand-cue .chev { font-size: 17px; margin-top: -2px; }
+}
 
 .brand-all-btn {
   width: 100%; min-height: 50px; padding: 0 16px; border-radius: 14px;
@@ -726,7 +742,7 @@ const PRODUCTS = [
     desc: "어디에나 편하게 매치되는 깔끔한 일자 핏 데님입니다."
   },
   {
-    id: "k1", line: "kids", lineLabel: "아동", brand: "온잇 키즈", cat: "outer", catLabel: "아우터", best: true,
+    id: "k1", line: "kids", lineLabel: "아동", brand: "온잇 키즈", cat: "outer", catLabel: "아우터", best: false,
     title: "키즈 워싱 데님 자켓", price: 46000, origPrice: 54000, match: true,
     img: "", icon: "🧥", colors: ["중청", "연청"], sizes: ["90", "100", "110", "120", "130"],
     guide: "아동 사이즈 · 90(2~3세) / 100(3~4세) / 110(4~5세) / 120(6~7세) / 130(7~8세)",
