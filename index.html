@@ -115,7 +115,7 @@ button:active { transform: scale(0.97); }
 .search-wrap { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.24s ease; }
 .search-wrap.open { grid-template-rows: 1fr; }
 .search-clip { overflow: hidden; min-height: 0; }
-.search-pad { padding: 2px 16px 12px; }
+.search-pad { padding: 2px 12px 12px; }
 .search-box {
   display: flex; align-items: center; gap: 8px; height: 42px; padding: 0 8px 0 12px;
   border-radius: 12px; background: var(--surface); border: 1px solid var(--line);
@@ -136,7 +136,7 @@ button:active { transform: scale(0.97); }
 
 /* Underline tabs */
 .line-tabs {
-  display: flex; gap: 22px; padding: 0 16px;
+  display: flex; gap: 22px; padding: 0 12px;
   overflow-x: auto; scrollbar-width: none; min-width: 0;
 }
 .line-tabs::-webkit-scrollbar { display: none; }
@@ -154,7 +154,7 @@ button:active { transform: scale(0.97); }
 /* ── Filter row (compact chips + sort) ─────────────── */
 .controls {
   display: flex; align-items: center; gap: 8px;
-  padding: 12px 16px 0; min-width: 0;
+  padding: 12px 12px 0; min-width: 0;
 }
 .cats {
   flex: 1; min-width: 0; display: flex; gap: 6px;
@@ -178,7 +178,7 @@ button:active { transform: scale(0.97); }
 /* ── Editorial sections ────────────────────────────── */
 .section-head {
   display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
-  padding: 18px 16px 10px;
+  padding: 18px 12px 10px;
 }
 .section-head h2 {
   margin: 0; font-family: "Hahmlet", Georgia, serif; font-size: 20px; font-weight: 800;
@@ -188,7 +188,7 @@ button:active { transform: scale(0.97); }
 #newSection .section-head { padding-top: 26px; }
 .count-label { font-size: 12.5px; font-weight: 600; color: var(--muted); }
 
-.grid { padding: 0 16px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 12px; }
+.grid { padding: 0 12px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 8px; }
 @media (min-width: 680px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 18px; padding: 0 24px; } }
 @media (min-width: 920px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (min-width: 680px) {
@@ -199,12 +199,12 @@ button:active { transform: scale(0.97); }
 
 /* ── Ultra-minimal 3-line product card ─────────────── */
 .card {
-  display: flex; flex-direction: column; gap: 8px; min-width: 0;
+  display: flex; flex-direction: column; gap: 6px; min-width: 0;
   cursor: pointer; text-align: left;
 }
 .card:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 14px; }
 .card-media {
-  position: relative; aspect-ratio: 4 / 5; border-radius: 12px;
+  position: relative; aspect-ratio: 4 / 5; border-radius: 10px;
   overflow: hidden; background: var(--surface-soft);
   transition: transform 0.15s ease;
 }
@@ -212,45 +212,62 @@ button:active { transform: scale(0.97); }
 .card-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .placeholder-art {
   width: 100%; height: 100%; display: flex; flex-direction: column;
-  align-items: center; justify-content: center; gap: 5px;
+  align-items: center; justify-content: center; gap: 4px;
   background: color-mix(in srgb, var(--women) 8%, var(--surface-soft));
-  color: var(--muted); font-size: 42px; line-height: 1;
+  color: var(--muted); font-size: 32px; line-height: 1;
 }
 .placeholder-art.kids { background: color-mix(in srgb, var(--kids) 10%, var(--surface-soft)); }
-.placeholder-art .ph-label { font-size: 11px; font-weight: 600; color: var(--muted); opacity: 0.7; letter-spacing: 0.02em; }
+.placeholder-art .ph-label { font-size: 9.5px; font-weight: 600; color: var(--muted); opacity: 0.7; letter-spacing: 0.02em; }
 
 .wish-btn {
-  position: absolute; top: 8px; right: 8px; z-index: 2;
-  width: 34px; height: 34px; border-radius: 999px;
+  position: absolute; top: 5px; right: 5px; z-index: 2;
+  width: 24px; height: 24px; border-radius: 999px;
   display: inline-flex; align-items: center; justify-content: center;
   background: rgba(255, 255, 255, 0.9); color: var(--ink);
   box-shadow: 0 1px 4px rgba(31, 26, 23, 0.10);
   -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
 }
-.wish-btn .glyph { width: 17px; height: 17px; }
+.wish-btn .glyph { width: 12px; height: 12px; }
 .wish-btn.on { color: var(--sale); }
 .wish-btn.on .glyph { fill: currentColor; }
 
-.card-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.card-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .card-title {
-  font-size: 14px; font-weight: 600; color: var(--ink); line-height: 1.38;
+  font-size: 11.5px; font-weight: 600; color: var(--ink); line-height: 1.3;
   letter-spacing: -0.01em; word-break: keep-all;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
-.card-title .brand-tag { color: var(--muted); font-weight: 500; white-space: nowrap; }
+.card-title .brand-tag { color: var(--muted); font-weight: 500; font-size: 10px; white-space: nowrap; }
 .card-opt {
-  font-size: 12px; font-weight: 500; color: var(--muted); line-height: 1.4;
+  font-size: 10px; font-weight: 500; color: var(--muted); line-height: 1.4;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .price-row {
-  display: flex; align-items: baseline; gap: 5px;
-  flex-wrap: nowrap; white-space: nowrap; margin-top: 2px;
+  display: flex; align-items: baseline; gap: 4px;
+  flex-wrap: nowrap; white-space: nowrap; margin-top: 1px;
 }
-.price { font-size: 15.5px; font-weight: 800; color: var(--ink); letter-spacing: -0.01em; }
-.price-orig { font-size: 11.5px; font-weight: 500; color: var(--muted); text-decoration: line-through; }
+.price { font-size: 12.5px; font-weight: 800; color: var(--ink); letter-spacing: -0.01em; }
+.price-orig { font-size: 9.5px; font-weight: 500; color: var(--muted); text-decoration: line-through; }
+
+/* Restore roomier card proportions on tablet/desktop grids */
+@media (min-width: 680px) {
+  .card { gap: 8px; }
+  .card-media { border-radius: 12px; }
+  .placeholder-art { gap: 5px; font-size: 42px; }
+  .placeholder-art .ph-label { font-size: 11px; }
+  .wish-btn { top: 8px; right: 8px; width: 34px; height: 34px; }
+  .wish-btn .glyph { width: 17px; height: 17px; }
+  .card-body { gap: 3px; }
+  .card-title { font-size: 14px; line-height: 1.38; }
+  .card-title .brand-tag { font-size: 12px; }
+  .card-opt { font-size: 12px; }
+  .price-row { gap: 5px; margin-top: 2px; }
+  .price { font-size: 15.5px; }
+  .price-orig { font-size: 11.5px; }
+}
 
 .footer-cs {
-  margin: 30px 16px 14px; padding: 20px 18px; border-radius: 14px;
+  margin: 30px 12px 14px; padding: 20px 18px; border-radius: 14px;
   background: var(--surface); border: 1px solid var(--line);
   display: flex; flex-direction: column; gap: 10px; text-align: center;
 }
@@ -401,7 +418,7 @@ button:active { transform: scale(0.97); }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
 /* ── Kids brand breadcrumb ─────────────────────────── */
-.kids-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 16px 16px 10px; }
+.kids-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 16px 12px 10px; }
 .kids-back-btn {
   min-height: 36px; padding: 0 2px; color: var(--muted);
   font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 1px;
@@ -412,7 +429,7 @@ button:active { transform: scale(0.97); }
 .kids-head-count { font-size: 13px; font-weight: 600; color: var(--muted); }
 
 /* ── Kids brand directory ──────────────────────────── */
-.brand-section { padding: 0 16px; display: flex; flex-direction: column; gap: 12px; }
+.brand-section { padding: 0 12px; display: flex; flex-direction: column; gap: 12px; }
 .brand-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 @media (min-width: 680px) { .brand-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } }
 @media (min-width: 920px) { .brand-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
