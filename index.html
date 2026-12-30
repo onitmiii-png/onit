@@ -1274,7 +1274,7 @@ function renderProducts() {
 
   const isDirectory = view === "kids-directory";
   const isEditorial = view === "editorial";
-  controls.hidden = isEditorial;
+  controls.hidden = false;
   sortSel.hidden = isDirectory || isEditorial;
   brandSection.hidden = !isDirectory;
   bestSection.hidden = !isEditorial;
