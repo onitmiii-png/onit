@@ -735,11 +735,12 @@ const KIDS_CATS = [
   { id: "top", label: "상의" },
   { id: "bottom", label: "하의" },
   { id: "set", label: "드레스/세트" },
+  { id: "homewear", label: "실내복" },
   { id: "shoes", label: "슈즈" },
   { id: "hanbok", label: "한복" },
   { id: "acc", label: "잡화" }
 ];
-const KIDS_EMPTY_ICON = { bottom: "🩳", set: "👗", shoes: "👟" };
+const KIDS_EMPTY_ICON = { bottom: "🩳", set: "👗", homewear: "🧦", shoes: "👟" };
 const kidsCatLabel = (id) => (KIDS_CATS.find(c => c.id === id) || {}).label || "";
 
 // img에 실제 상품 사진 경로(예: "images/w1.jpg")를 넣으면 이모지 대신 사진이 표시됩니다.
