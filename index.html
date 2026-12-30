@@ -1074,10 +1074,19 @@ function renderCats() {
     b.onclick = () => {
       activeCat = c.id;
       render();
+      centerActivePill();
       if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: "smooth" });
     };
     row.appendChild(b);
   }
+}
+
+function centerActivePill() {
+  const rowEl = document.getElementById("catRow");
+  const activeBtn = rowEl.querySelector(".cat-btn.active");
+  if (!activeBtn) return;
+  const r = activeBtn.getBoundingClientRect(), c = rowEl.getBoundingClientRect();
+  rowEl.scrollLeft += (r.left + r.width / 2) - (c.left + c.width / 2);
 }
 
 function selectKidsPill(id) {
@@ -1086,6 +1095,7 @@ function selectKidsPill(id) {
   if (id === "brands") { kidsView = "brands"; activeCat = "all"; }
   else { kidsView = "all"; activeCat = id; }
   render();
+  centerActivePill();
   if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
