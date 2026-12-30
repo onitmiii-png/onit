@@ -245,12 +245,13 @@ button:active { transform: scale(0.97); }
 .wish-btn.on .glyph { fill: currentColor; }
 
 .card-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.card-head { display: flex; flex-direction: column; min-width: 0; }
 .card-title {
   font-size: 11.5px; font-weight: 600; color: var(--ink); line-height: 1.3;
   letter-spacing: -0.01em; word-break: keep-all;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
-.card-title .brand-tag { color: var(--muted); font-weight: 500; font-size: 10px; white-space: nowrap; }
+.card-brand { color: var(--muted); font-weight: 500; font-size: 10px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .card-opt {
   font-size: 10px; font-weight: 500; color: var(--muted); line-height: 1.4;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -272,7 +273,7 @@ button:active { transform: scale(0.97); }
   .wish-btn .glyph { width: 17px; height: 17px; }
   .card-body { gap: 3px; }
   .card-title { font-size: 14px; line-height: 1.38; }
-  .card-title .brand-tag { font-size: 12px; }
+  .card-brand { font-size: 12px; line-height: 1.38; }
   .card-opt { font-size: 12px; }
   .price-row { gap: 5px; margin-top: 2px; }
   .price { font-size: 15.5px; }
@@ -736,7 +737,16 @@ const PRODUCTS = [
     desc: "어썸베베의 사랑스러운 분홍꽃여아한복입니다. 꽃 자수 저고리와 도톰한 핑크 치마가 화사해서 명절·돌·촬영룩으로 잘 어울려요."
   },
   {
-    id: "w1", line: "women", lineLabel: "여성", cat: "outer", catLabel: "아우터", best: true,
+    id: "k8", line: "kids", lineLabel: "아동", brand: "어썸베베", cat: "hanbok", catLabel: "한복", best: true,
+    title: "파스텔남아한복", price: 48000, origPrice: null, match: false,
+    img: "images/awesome-pastel-hanbok-1.jpg",
+    gallery: ["images/awesome-pastel-hanbok-1.jpg", "images/awesome-pastel-hanbok-2.jpg", "images/awesome-pastel-hanbok-3.jpg", "images/awesome-pastel-hanbok-4.jpg", "images/awesome-pastel-hanbok-5.jpg", "images/awesome-pastel-hanbok-6.jpg", "images/awesome-pastel-hanbok-7.jpg", "images/awesome-pastel-hanbok-8.jpg", "images/awesome-pastel-hanbok-9.jpg", "images/awesome-pastel-hanbok-10.jpg", "images/awesome-pastel-hanbok-11.jpg", "images/awesome-pastel-hanbok-12.jpg", "images/awesome-pastel-hanbok-13.jpg", "images/awesome-pastel-hanbok-14.jpg"],
+    icon: "👘", colors: ["민트"], sizes: ["XS", "S", "M", "L", "XL"],
+    guide: "아동 한복 사이즈 · XS / S / M / L / XL (브랜드 기준 정사이즈 추천 · 상세 실측은 카톡 CS로 문의 주세요)",
+    desc: "어썸베베의 파스텔남아한복입니다. 은은한 민트 저고리와 차분한 차콜 바지 조합으로 분홍꽃여아한복과 남매룩으로도 잘 어울려요."
+  },
+  {
+    id: "w1", line: "women", lineLabel: "여성", cat: "outer", catLabel: "아우터", best: false,
     title: "테일러드 싱글 블레이저", price: 89000, origPrice: 109000, match: false,
     img: "", icon: "🧥", colors: ["차콜", "오트밀"], sizes: ["S", "M", "L"],
     guide: "여성 사이즈 · S(44~55) / M(55~66) / L(66~77)",
@@ -1061,7 +1071,10 @@ function buildCard(p) {
       ${mediaHtml(p)}
     </div>
     <div class="card-body">
-      <div class="card-title">${p.title} <span class="brand-tag">· ${shopLabel(p)}</span></div>
+      <div class="card-head">
+        <div class="card-title">${p.title}</div>
+        <div class="card-brand">· ${shopLabel(p)}</div>
+      </div>
       <div class="card-opt">${p.colors.join("·")} · ${sizeRangeText(p)}</div>
       <div class="price-row"><span class="price">${won(p.price)}</span>${p.origPrice ? `<span class="price-orig">${won(p.origPrice)}</span>` : ""}</div>
     </div>
