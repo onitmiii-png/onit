@@ -170,8 +170,9 @@ button:active { transform: scale(0.97); }
   padding: 12px 12px 0; min-width: 0;
 }
 .cats {
-  flex: 1; min-width: 0; display: flex; gap: 6px;
+  flex: 1; min-width: 0; display: flex; flex-wrap: nowrap; gap: 6px;
   overflow-x: auto; scrollbar-width: none; padding: 1px 0;
+  -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;
 }
 .cats::-webkit-scrollbar { display: none; }
 .cat-btn {
@@ -421,6 +422,17 @@ button:active { transform: scale(0.97); }
 .sum-row { display: flex; justify-content: space-between; }
 .sum-row.total { margin-top: 5px; padding-top: 9px; border-top: 1px solid var(--line); font-size: 18px; font-weight: 800; color: var(--ink); }
 .empty { text-align: center; padding: 34px 16px; color: var(--muted); font-size: 14.5px; line-height: 1.6; }
+.empty.kids-empty { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 46px 16px 40px; }
+.empty-emoji { font-size: 34px; line-height: 1; margin-bottom: 3px; }
+.empty-title { font-size: 15px; font-weight: 800; color: var(--ink); letter-spacing: -0.01em; }
+.empty-sub { font-size: 13.5px; color: var(--muted); line-height: 1.55; word-break: keep-all; }
+.empty-btn {
+  margin-top: 8px; min-height: 38px; padding: 0 18px; border-radius: 999px;
+  background: var(--surface); border: 1px solid var(--line-strong); color: var(--ink);
+  font-size: 13px; font-weight: 700;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.empty-btn:active { background: var(--surface-soft); }
 .cs-note { font-size: 12.5px; color: var(--muted); line-height: 1.55; text-align: center; }
 
 .toast {
@@ -715,6 +727,21 @@ const CATS = [
   { id: "acc", label: "잡화" }
 ];
 
+// 아동의류 탭 전용 카테고리 필 (여성의류 탭과 같은 필 바 스타일)
+const KIDS_CATS = [
+  { id: "brands", label: "브랜드별" },
+  { id: "all", label: "전체" },
+  { id: "outer", label: "아우터" },
+  { id: "top", label: "상의" },
+  { id: "bottom", label: "하의" },
+  { id: "set", label: "드레스/세트" },
+  { id: "shoes", label: "슈즈" },
+  { id: "hanbok", label: "한복" },
+  { id: "acc", label: "잡화" }
+];
+const KIDS_EMPTY_ICON = { bottom: "🩳", set: "👗", shoes: "👟" };
+const kidsCatLabel = (id) => (KIDS_CATS.find(c => c.id === id) || {}).label || "";
+
 // img에 실제 상품 사진 경로(예: "images/w1.jpg")를 넣으면 이모지 대신 사진이 표시됩니다.
 // best: true 이면 전체 탭 BEST ✨ 섹션에 먼저 노출됩니다.
 const PRODUCTS = [
@@ -871,7 +898,7 @@ const PRODUCTS = [
     desc: "스판이 살짝 들어가 아이가 혼자 입고 벗기 편한 부드러운 데님 자켓입니다."
   },
   {
-    id: "k2", line: "kids", lineLabel: "아동", brand: "온잇 키즈", cat: "top", catLabel: "니트·상의",
+    id: "k2", line: "kids", lineLabel: "아동", brand: "온잇 키즈", cat: "top", catLabel: "상의",
     title: "키즈 마린 스트라이프 티셔츠", price: 22000, origPrice: null, match: true,
     img: "", icon: "👕", colors: ["네이비", "세이지"], sizes: ["90", "100", "110", "120", "130"],
     guide: "아동 사이즈 · 정사이즈 추천, 탄탄한 넥라인으로 세탁 후에도 변형 적음",
@@ -1020,14 +1047,30 @@ function scopeCats() {
 
 function renderCats() {
   const row = document.getElementById("catRow");
+  row.innerHTML = "";
+  // 아동의류 탭(브랜드별 · 카테고리) 은 전용 필 바를 사용
+  if (activeLine === "kids" && kidsView !== "brand") {
+    for (const c of KIDS_CATS) {
+      const b = document.createElement("button");
+      b.type = "button";
+      const isActive = c.id === "brands"
+        ? (kidsView === "brands" && !searchQuery)
+        : (kidsView === "all" && activeCat === c.id);
+      b.className = "cat-btn" + (isActive ? " active" : "");
+      b.textContent = c.label;
+      b.setAttribute("aria-pressed", isActive ? "true" : "false");
+      b.onclick = () => selectKidsPill(c.id);
+      row.appendChild(b);
+    }
+    return;
+  }
   const cats = scopeCats();
   if (activeCat !== "all" && !cats.some(c => c.id === activeCat)) activeCat = "all";
-  row.innerHTML = "";
   for (const c of cats) {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "cat-btn" + (activeCat === c.id ? " active" : "");
-    b.textContent = c.label;
+    b.textContent = activeLine === "kids" ? (kidsCatLabel(c.id) || c.label) : c.label;
     b.onclick = () => {
       activeCat = c.id;
       render();
@@ -1035,6 +1078,15 @@ function renderCats() {
     };
     row.appendChild(b);
   }
+}
+
+function selectKidsPill(id) {
+  kidsBrand = null;
+  clearSearch();
+  if (id === "brands") { kidsView = "brands"; activeCat = "all"; }
+  else { kidsView = "all"; activeCat = id; }
+  render();
+  if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 // Kids brands grouped dynamically from PRODUCTS (first-appearance order: 어썸베베 → 온잇 키즈)
@@ -1190,6 +1242,25 @@ function renderGrid(container, list, showEmpty) {
   for (const p of list) container.appendChild(buildCard(p));
 }
 
+function renderKidsEmpty(container, catId) {
+  container.innerHTML = "";
+  const empty = document.createElement("div");
+  empty.className = "empty kids-empty";
+  empty.style.gridColumn = "1 / -1";
+  empty.innerHTML = `
+    <div class="empty-emoji" aria-hidden="true">${KIDS_EMPTY_ICON[catId] || "🧸"}</div>
+    <div class="empty-title">아직 등록된 상품이 없어요</div>
+    <div class="empty-sub">‘${kidsCatLabel(catId)}’ 아동 상품은 준비 중이에요.<br>새 상품이 들어오면 가장 먼저 보여 드릴게요.</div>
+  `;
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "empty-btn";
+  btn.textContent = "전체 보기";
+  btn.onclick = () => selectKidsPill("all");
+  empty.appendChild(btn);
+  container.appendChild(empty);
+}
+
 function renderProducts() {
   const view = currentView();
   const bestSection = document.getElementById("bestSection");
@@ -1203,7 +1274,7 @@ function renderProducts() {
 
   const isDirectory = view === "kids-directory";
   const isEditorial = view === "editorial";
-  controls.hidden = isDirectory;
+  controls.hidden = isEditorial;
   sortSel.hidden = isDirectory || isEditorial;
   brandSection.hidden = !isDirectory;
   bestSection.hidden = !isEditorial;
@@ -1251,13 +1322,23 @@ function renderProducts() {
     sectionHead.hidden = true;
     kidsHead.hidden = false;
     let headTitle;
-    if (view === "kids-all") headTitle = searchQuery ? `‘${searchQuery}’ 검색 결과` : "아동 전체";
-    else if (view === "kids-brand") headTitle = searchQuery ? `‘${searchQuery}’ 검색 결과` : kidsBrand;
+    if (view === "kids-all") {
+      if (searchQuery) headTitle = `‘${searchQuery}’ 검색 결과`;
+      else headTitle = activeCat === "all" ? "아동 전체" : `아동 ${kidsCatLabel(activeCat)}`;
+    }
+    else if (view === "kids-brand") {
+      if (searchQuery) headTitle = `‘${searchQuery}’ 검색 결과`;
+      else headTitle = activeCat !== "all" ? `${kidsBrand} · ${kidsCatLabel(activeCat)}` : kidsBrand;
+    }
     else headTitle = `‘${searchQuery}’ 검색 결과`;
     document.getElementById("kidsHeadTitle").textContent = headTitle;
     document.getElementById("kidsHeadCount").textContent = `${list.length}개`;
   }
-  renderGrid(productGrid, list, true);
+  if (view === "kids-all" && list.length === 0 && !searchQuery && activeCat !== "all") {
+    renderKidsEmpty(productGrid, activeCat);
+  } else {
+    renderGrid(productGrid, list, true);
+  }
 }
 
 function render() {
@@ -1433,6 +1514,7 @@ document.getElementById("searchInput").oninput = (e) => {
   searchQuery = e.target.value.trim();
   document.getElementById("searchClear").hidden = !searchQuery;
   if (searchQuery && activeCat !== "all") activeCat = "all";
+  if (searchQuery && activeLine === "kids" && kidsView === "brands") kidsView = "all";
   render();
 };
 document.getElementById("searchInput").onkeydown = (e) => { if (e.key === "Escape") setSearchOpen(false); };
